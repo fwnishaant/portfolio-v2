@@ -1,6 +1,7 @@
 /**
  * Interactive background: the page's 6px halftone dot grid, drawn in a tiny WebGL shader so it can bend
  * around the cursor (a gentle lens push plus a faint swirl) in neutral greys, following it slowly along a fading trail.
+ * Behind the dots, a thin grey smoke rises from the same trail and thins out as it fades.
  * Plain WebGL, no three.js. It renders only while the trail is alive and costs nothing at rest.
  */
 import { TRAIL_MAX, addPoint, decay, packTrail, type TrailPoint } from "@/lib/trail";
@@ -17,10 +18,23 @@ uniform vec3 uDot;
 uniform vec3 uInk;
 uniform float uAlpha;
 uniform int uCount;
+uniform vec3 uSmoke;
+uniform float uSmokeAlpha;
+float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p){
+  vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
+  return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x), mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+}
+float fbm(vec2 p){
+  float v = 0.0, a = 0.5;
+  for (int i = 0; i < 4; i++) { v += a * noise(p); p = p * 2.03 + vec2(1.7, 9.2); a *= 0.5; }
+  return v;
+}
 void main(){
   vec2 p = vec2(gl_FragCoord.x, uRes.y * uDpr - gl_FragCoord.y) / uDpr;
   vec2 q = p;
   float heat = 0.0;
+  float smoke = 0.0;
   for (int i = 0; i < ${TRAIL_MAX}; i++) {
     if (i >= uCount) break;
     vec3 t = uTrail[i];
@@ -32,12 +46,24 @@ void main(){
     q -= n * f * 9.0;                                               // lens push
     q += vec2(-n.y, n.x) * f * 2.5 * sin(uTime * 0.7 + float(i));  // faint, slow swirl
     heat = max(heat, f);
+    // Smoke: older trail points have risen further and spread wider.
+    float age = 1.0 - t.z;
+    vec2 ds = p - (t.xy - vec2(0.0, age * 80.0));
+    float rs = 70.0 + age * 170.0;
+    smoke += exp(-dot(ds, ds) / (rs * rs)) * t.z;
+  }
+  float sm = 0.0;
+  if (smoke > 0.003) {
+    vec2 sp = p * 0.006 + vec2(0.0, uTime * 0.05);
+    float n = fbm(sp + 1.6 * fbm(sp * 1.7 - vec2(uTime * 0.03, 0.0)));
+    sm = smoothstep(0.38, 0.86, n) * min(smoke, 1.0) * uSmokeAlpha;
   }
   vec2 g = fract(q / 6.0) - 0.5;
   float rad = 1.0 + heat * 0.35;
   float a = smoothstep(rad + 0.6, rad - 0.4, length(g * 6.0)) * (uAlpha + heat * 0.1);
   vec3 col = mix(uDot, uInk, clamp(heat, 0.0, 1.0));
-  gl_FragColor = vec4(col * a, a); // premultiplied
+  // Dots over smoke, premultiplied.
+  gl_FragColor = vec4(col * a + uSmoke * sm * (1.0 - a), a + sm * (1.0 - a));
 }`;
 
 function compile(gl: WebGLRenderingContext, type: number, src: string) {
@@ -80,7 +106,7 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
   const u = (n: string) => gl.getUniformLocation(prog, n);
-  const uCount = u("uCount");
+  const uCount = u("uCount"), uSmoke = u("uSmoke"), uSmokeAlpha = u("uSmokeAlpha");
   const uRes = u("uRes"), uDpr = u("uDpr"), uTime = u("uTime"), uTrail = u("uTrail"), uDot = u("uDot"), uInk = u("uInk"), uAlpha = u("uAlpha");
 
   function readTheme() {
@@ -88,6 +114,8 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
     gl!.uniform3fv(uDot, rgb(cs.getPropertyValue("--bgfx-dot").trim()));
     gl!.uniform3fv(uInk, rgb(cs.getPropertyValue("--bgfx-ink").trim()));
     gl!.uniform1f(uAlpha, parseFloat(cs.getPropertyValue("--bgfx-alpha")) || 0.04);
+    gl!.uniform3fv(uSmoke, rgb(cs.getPropertyValue("--bgfx-smoke").trim()));
+    gl!.uniform1f(uSmokeAlpha, parseFloat(cs.getPropertyValue("--bgfx-smoke-alpha")) || 0.08);
   }
 
   let dpr = 1;
