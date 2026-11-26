@@ -1,7 +1,8 @@
 /**
  * Interactive background: the page's 6px halftone dot grid, drawn in a tiny WebGL shader so it can bend
  * around the cursor (a gentle lens push plus a faint swirl) in neutral greys, following it slowly along a fading trail.
- * Behind the dots, a thin grey smoke rises from the same trail and thins out as it fades.
+ * Behind the dots, a thin grey smoke rises from the same trail and thins out as it fades. While the cursor rests
+ * on the page, a soft plume keeps rising from it, so the smoke stays visible behind a still cursor.
  * Plain WebGL, no three.js. It renders only while the trail is alive and costs nothing at rest.
  */
 import { TRAIL_MAX, addPoint, decay, packTrail, type TrailPoint } from "@/lib/trail";
@@ -20,6 +21,7 @@ uniform float uAlpha;
 uniform int uCount;
 uniform vec3 uSmoke;
 uniform float uSmokeAlpha;
+uniform vec3 uRest; // resting cursor: x, y (CSS px), strength 0..1
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
@@ -51,6 +53,11 @@ void main(){
     vec2 ds = p - (t.xy - vec2(0.0, age * 80.0));
     float rs = 70.0 + age * 170.0;
     smoke += exp(-dot(ds, ds) / (rs * rs)) * t.z;
+  }
+  // Resting plume: an upward-stretched column above a still cursor.
+  if (uRest.z > 0.002) {
+    vec2 dr = p - (uRest.xy - vec2(0.0, 70.0));
+    smoke += exp(-(dr.x * dr.x) / (95.0 * 95.0) - (dr.y * dr.y) / (150.0 * 150.0)) * uRest.z * 0.85;
   }
   float sm = 0.0;
   if (smoke > 0.003) {
@@ -106,7 +113,7 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
   gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
 
   const u = (n: string) => gl.getUniformLocation(prog, n);
-  const uCount = u("uCount"), uSmoke = u("uSmoke"), uSmokeAlpha = u("uSmokeAlpha");
+  const uCount = u("uCount"), uSmoke = u("uSmoke"), uSmokeAlpha = u("uSmokeAlpha"), uRest = u("uRest");
   const uRes = u("uRes"), uDpr = u("uDpr"), uTime = u("uTime"), uTrail = u("uTrail"), uDot = u("uDot"), uInk = u("uInk"), uAlpha = u("uAlpha");
 
   function readTheme() {
@@ -134,6 +141,10 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
   const FOLLOW = 3.2;
   let target: { x: number; y: number } | null = null;
   let lead: { x: number; y: number } | null = null;
+  // Resting plume: fades in while the cursor is on the page, out when it leaves.
+  const REST_RATE = 1.2;
+  let inside = false;
+  let rest = 0;
   const packed = new Float32Array(TRAIL_MAX * 3);
   let raf = 0, running = false, last = performance.now();
   const t0 = last;
@@ -142,6 +153,7 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
     gl!.uniform1f(uTime, (now - t0) / 1000);
     gl!.uniform3fv(uTrail, packTrail(trail, packed));
     gl!.uniform1i(uCount, trail.length);
+    gl!.uniform3f(uRest, lead?.x ?? 0, lead?.y ?? 0, rest);
     gl!.clearColor(0, 0, 0, 0);
     gl!.clear(gl!.COLOR_BUFFER_BIT);
     gl!.drawArrays(gl!.TRIANGLES, 0, 3);
@@ -156,8 +168,11 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
       else target = null; // caught up
     }
     trail = decay(trail, dt);
+    rest += ((inside ? 1 : 0) - rest) * (1 - Math.exp(-REST_RATE * dt));
+    if (!inside && rest < 0.002) rest = 0;
     draw(now);
-    if (trail.length || target) raf = requestAnimationFrame(frame);
+    // Keeps animating while the cursor is on the page (the plume drifts); stops once everything has faded.
+    if (trail.length || target || inside || rest > 0) raf = requestAnimationFrame(frame);
     else running = false; // settled: the static grid stays on screen, nothing runs
   }
   function wake() {
@@ -171,7 +186,20 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
     if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
     target = { x: e.clientX, y: e.clientY };
     if (!lead) lead = { ...target };
+    inside = true;
     wake();
+  };
+  const onLeave = (e: MouseEvent) => {
+    if (!e.relatedTarget) inside = false; // left the window
+  };
+  const onBlur = () => {
+    inside = false;
+  };
+  const onVisibility = () => {
+    if (document.hidden) {
+      cancelAnimationFrame(raf);
+      running = false;
+    } else if (inside) wake();
   };
   const onResize = () => {
     resize();
@@ -193,6 +221,9 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
   draw(performance.now());
   document.documentElement.classList.add("bgfx");
   window.addEventListener("pointermove", onMove, { passive: true });
+  document.addEventListener("mouseout", onLeave);
+  window.addEventListener("blur", onBlur);
+  document.addEventListener("visibilitychange", onVisibility);
   window.addEventListener("resize", onResize);
   window.addEventListener("themechange", onTheme);
   canvas.addEventListener("webglcontextlost", onLost);
@@ -200,6 +231,9 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
   return () => {
     cancelAnimationFrame(raf);
     window.removeEventListener("pointermove", onMove);
+    document.removeEventListener("mouseout", onLeave);
+    window.removeEventListener("blur", onBlur);
+    document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("resize", onResize);
     window.removeEventListener("themechange", onTheme);
     canvas.removeEventListener("webglcontextlost", onLost);
