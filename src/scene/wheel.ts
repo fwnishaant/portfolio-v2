@@ -114,7 +114,7 @@ export async function mountWheel(o: WheelOptions): Promise<() => void> {
     if (c) o.onActivate(c.idx === Math.round(prog) ? -1 : mod(c.idx, count));
   };
   const onHover = (e: PointerEvent) => {
-    o.canvas.classList.toggle("hot", !!hit(e.clientX, e.clientY)); // CSS picks the glove tap cursor
+    o.canvas.classList.toggle("hot", !!hit(e.clientX, e.clientY)); // CSS shows the tap cursor while over a card
   };
   o.canvas.addEventListener("click", onClick);
   o.canvas.addEventListener("pointermove", onHover);
