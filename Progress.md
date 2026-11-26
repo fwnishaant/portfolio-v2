@@ -63,3 +63,7 @@
 - Smoke and ripple scaled down to suit the small cursor: smoke from the palm (offset 5, 13) with a resting wisp 7 px wide growing slowly with height, trail puffs 12–54 px fading faster (trail FADE 2.8, puff strength squared), dot ripple radius 120→64 px, push 9→6.
 - A smooth-scroll test assertion timed out once in a full parallel run (passed 9/9 alone and in two full runs). Its timeout was raised to 10 s; the site's behaviour is unchanged.
 - **Verified:** `npm run verify` green (37 unit tests, JS 181.8 KB). Playwright 82 passed / 11 skipped by design / 0 failed. Visual check of the cursor and smoke at rest and while moving, in both themes.
+
+### 2026-11-27 (smoke removed)
+- Per Nishant, the smoke was removed entirely (shader, resting plume, its CSS tokens and the README mention). The pixel hand cursor and the subtle dot ripple are unchanged. Without the plume, the effect stops rendering once the cursor is still.
+- **Verified:** `npm run verify` green (37 unit tests, JS 181.8 KB). Playwright 82 passed / 11 skipped by design / 0 failed. Visual check: no smoke at rest or while moving; the ripple still follows the cursor.
