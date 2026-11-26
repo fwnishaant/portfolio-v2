@@ -40,17 +40,17 @@
   --mono: var(--font-geist-mono), ui-monospace, monospace;
 }
 
-/* ===== Cursor: an original cartoon glove, for mouse users only ===== */
+/* ===== Cursor: the pixel hand (traced from Nishant's reference), for mouse users only. Hotspot: index fingertip. ===== */
 :root { --cur: auto; --cur-tap: pointer; }
 @media (pointer: fine) {
   :root {
-    --cur: url("/cursor/glove.png") 9 7, auto;
-    --cur-tap: url("/cursor/glove-tap.png") 9 7, pointer;
+    --cur: url("/cursor/hand.png") 8 1, auto;
+    --cur-tap: url("/cursor/hand.png") 8 1, pointer;
   }
-  @supports (cursor: image-set(url("/cursor/glove.png") 1x) 9 7, auto) {
+  @supports (cursor: image-set(url("/cursor/hand.png") 1x) 8 1, auto) {
     :root {
-      --cur: image-set(url("/cursor/glove.png") 1x, url("/cursor/glove@2x.png") 2x) 9 7, auto;
-      --cur-tap: image-set(url("/cursor/glove-tap.png") 1x, url("/cursor/glove-tap@2x.png") 2x) 9 7, pointer;
+      --cur: image-set(url("/cursor/hand.png") 1x, url("/cursor/hand@2x.png") 2x) 8 1, auto;
+      --cur-tap: image-set(url("/cursor/hand.png") 1x, url("/cursor/hand@2x.png") 2x) 8 1, pointer;
     }
   }
 }

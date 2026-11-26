@@ -20,7 +20,7 @@ test("primary nav jumps to each section", async ({ page, isMobile }) => {
   await page.goto("/");
   for (const n of site.nav) {
     await page.locator(".pill a", { hasText: n.label }).click();
-    await expect(page.locator(`#${n.id}`)).toBeInViewport({ ratio: 0.05 });
+    await expect(page.locator(`#${n.id}`)).toBeInViewport({ ratio: 0.05, timeout: 10_000 }); // smooth scroll can be slow while three browsers run in parallel
   }
 });
 
@@ -44,7 +44,7 @@ test("command menu: keyboard shortcut, filtering, run and close", async ({ page 
   await expect(dialog.getByRole("option")).toHaveCount(1);
   await page.keyboard.press("Enter");
   await expect(dialog).toBeHidden();
-  await expect(page.locator("#contact")).toBeInViewport({ ratio: 0.05 });
+  await expect(page.locator("#contact")).toBeInViewport({ ratio: 0.05, timeout: 10_000 }); // smooth scroll can be slow while three browsers run in parallel
 
   await page.getByRole("button", { name: site.ui.cmdOpen }).click();
   await expect(dialog).toBeVisible();
