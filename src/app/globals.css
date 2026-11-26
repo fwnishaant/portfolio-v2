@@ -27,7 +27,7 @@
   --paper: #fdfcfb; --paper-ink: #1e1e1e; --paper-muted: #5f5f5f;
   --grain: 0.07; --dots: rgba(30, 30, 30, 0.06);
   --bgfx-dot: #1e1e1e; --bgfx-alpha: 0.06; --bgfx-ink: #0a0a0a;
-  --bgfx-smoke: #2a2a2a; --bgfx-smoke-alpha: 0.13;
+  --bgfx-smoke: #2a2a2a; --bgfx-smoke-alpha: 0.17;
   --shadow-deep: rgba(30, 30, 30, 0.3) 0 24px 70px -20px;
   --shadow-low: rgba(30, 30, 30, 0.07) 0 0 0 1px, rgba(0, 0, 0, 0.06) 0 1px 3px 0;
   --g-muted: #7a7a7a; --g-text: #1e1e1e;
@@ -39,6 +39,24 @@
   --sans: var(--font-geist), ui-sans-serif, system-ui, sans-serif;
   --mono: var(--font-geist-mono), ui-monospace, monospace;
 }
+
+/* ===== Cursor: an original cartoon glove, for mouse users only ===== */
+:root { --cur: auto; --cur-tap: pointer; }
+@media (pointer: fine) {
+  :root {
+    --cur: url("/cursor/glove.png") 9 7, auto;
+    --cur-tap: url("/cursor/glove-tap.png") 9 7, pointer;
+  }
+  @supports (cursor: image-set(url("/cursor/glove.png") 1x) 9 7, auto) {
+    :root {
+      --cur: image-set(url("/cursor/glove.png") 1x, url("/cursor/glove@2x.png") 2x) 9 7, auto;
+      --cur-tap: image-set(url("/cursor/glove-tap.png") 1x, url("/cursor/glove-tap@2x.png") 2x) 9 7, pointer;
+    }
+  }
+}
+html { cursor: var(--cur); }
+a, button, summary, label, .wheel.hot { cursor: var(--cur-tap); }
+input, textarea { cursor: text; }
 
 /* ===== Base ===== */
 * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -93,19 +111,19 @@ svg.i { width: 16px; height: 16px; stroke: currentColor; fill: none; stroke-widt
 .pill a { display: block; padding: 6px 12px; border-radius: 6px; font-size: 16px; transition: background-color 0.2s var(--ease); }
 .pill a:hover, .pill a[aria-current="true"] { background: color-mix(in srgb, var(--btn2) 82%, var(--text)); }
 .box {
-  height: 40px; min-width: 40px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; cursor: pointer;
+  height: 40px; min-width: 40px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 8px; cursor: var(--cur-tap);
   background: var(--btn2); border: 0.8px solid var(--btn2-line); box-shadow: var(--shadow-low); color: var(--text); transition: background-color 0.2s var(--ease);
 }
 .box:hover { background: color-mix(in srgb, var(--btn2) 82%, var(--text)); }
-.box:disabled { opacity: 0.4; cursor: default; }
+.box:disabled { opacity: 0.4; cursor: var(--cur); }
 .center .box { height: 46px; min-width: 56px; }
 .kbd { font-size: 16px; }
 .right { display: flex; gap: 8px; align-items: center; }
 .seg { display: flex; padding: 3px; gap: 2px; background: var(--btn2); border: 0.8px solid var(--btn2-line); border-radius: 8px; box-shadow: var(--shadow-low); }
-.seg button { width: 34px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 6px; cursor: pointer; color: var(--muted); }
+.seg button { width: 34px; height: 32px; display: grid; place-items: center; border: 0; background: transparent; border-radius: 6px; cursor: var(--cur-tap); color: var(--muted); }
 .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--btn2) 78%, var(--text)); color: var(--text); }
 .btn {
-  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: pointer;
+  display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 16px; border-radius: 6px; font-size: 15px; font-weight: 500; white-space: nowrap; cursor: var(--cur-tap);
   background: var(--accent); color: var(--on-accent); border: 1px solid transparent; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   transition: background-color 0.2s var(--ease), transform 0.12s var(--ease);
 }
@@ -319,7 +337,7 @@ h3 { font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: var(--
 .mrow { display: grid; grid-template-columns: 84px repeat(8, 14px); gap: 4px; align-items: center; }
 .matrix .rl { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: var(--track-hud); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .matrix .c { height: 14px; border-radius: 2px; background: var(--raised); }
-.matrix .c.on { background: var(--g-muted); cursor: help; }
+.matrix .c.on { background: var(--g-muted); cursor: var(--cur-tap); }
 .matrix .c.on.l2 { background: var(--text2); }
 .matrix .c.on.l3 { background: var(--text); }
 .matrix .c.on:hover { background: var(--accent); }
@@ -370,7 +388,7 @@ dialog.cmd[open] { animation: pop 0.22s var(--ease); }
 @keyframes pop { from { opacity: 0; transform: translateY(6px) scale(0.99); } to { opacity: 1; transform: none; } }
 .cmd input { width: 100%; height: 52px; padding: 0 18px; border: 0; border-bottom: 1px solid var(--line); background: transparent; color: var(--text); font: inherit; font-size: 16px; outline: none; }
 .cmd ul { list-style: none; max-height: 360px; overflow: auto; padding: 6px; }
-.cmd li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 12px; height: 40px; border-radius: 8px; cursor: pointer; font-size: 15px; color: var(--text2); }
+.cmd li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 0 12px; height: 40px; border-radius: 8px; cursor: var(--cur-tap); font-size: 15px; color: var(--text2); }
 .cmd li[aria-selected="true"] { background: var(--raised); color: var(--text); }
 .cmd li .k { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; }
 .cmd .foot { display: flex; gap: 16px; padding: 10px 16px; border-top: 1px solid var(--line); font-family: var(--mono); font-size: 11px; color: var(--muted); }
