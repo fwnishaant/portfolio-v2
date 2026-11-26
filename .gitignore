@@ -1,0 +1,14 @@
+node_modules/
+.next/
+out/
+.env*
+test-results/
+playwright-report/
+.superpowers/
+*.tsbuildinfo
+next-env.d.ts
+.claude/settings.local.json
+.vercel/
+coverage/
+.claude/skills/
+.npmrc

@@ -1,0 +1,36 @@
+{
+  "name": "nishant-portfolio-v2",
+  "version": "0.2.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "serve": "serve out -l 3100",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint --max-warnings=0",
+    "test": "vitest run",
+    "e2e": "cross-env PLAYWRIGHT_BROWSERS_PATH=0 playwright test",
+    "verify": "npm run typecheck && npm run lint && npm test && npm run build && npm run size",
+    "size": "node scripts/bundle-size.mjs"
+  },
+  "dependencies": {
+    "next": "16.4.6",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@types/three": "^0.187.0",
+    "cross-env": "^10.1.0",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "serve": "^14.2.8",
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  }
+}
