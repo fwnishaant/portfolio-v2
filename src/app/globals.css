@@ -9,7 +9,7 @@
   --btn2: #262626; --btn2-line: rgba(247, 247, 247, 0.06);
   --paper: #fdfcfb; --paper-ink: #1e1e1e; --paper-muted: #5f5f5f;
   --grain: 0.06; --dots: rgba(247, 247, 247, 0.035);
-  --bgfx-dot: #f7f7f7; --bgfx-alpha: 0.035;
+  --bgfx-dot: #f7f7f7; --bgfx-alpha: 0.035; --bgfx-ink: #9a9a9a;
   --shadow-deep: rgba(0, 0, 0, 0.7) 0 24px 70px -20px;
   --shadow-low: rgba(247, 247, 247, 0.04) 0 0 0 1px, rgba(0, 0, 0, 0.15) 0 1px 3px 0;
   /* Solid stand-ins for WebGL, which can't read rgba() tokens. */
@@ -25,7 +25,7 @@
   --btn2: #fdfcfb; --btn2-line: rgba(30, 30, 30, 0.1);
   --paper: #fdfcfb; --paper-ink: #1e1e1e; --paper-muted: #5f5f5f;
   --grain: 0.07; --dots: rgba(30, 30, 30, 0.06);
-  --bgfx-dot: #1e1e1e; --bgfx-alpha: 0.06;
+  --bgfx-dot: #1e1e1e; --bgfx-alpha: 0.06; --bgfx-ink: #0a0a0a;
   --shadow-deep: rgba(30, 30, 30, 0.3) 0 24px 70px -20px;
   --shadow-low: rgba(30, 30, 30, 0.07) 0 0 0 1px, rgba(0, 0, 0, 0.06) 0 1px 3px 0;
   --g-muted: #7a7a7a; --g-text: #1e1e1e;

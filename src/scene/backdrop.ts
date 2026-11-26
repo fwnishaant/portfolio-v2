@@ -1,6 +1,6 @@
 /**
  * Interactive background: the page's 6px halftone dot grid, drawn in a tiny WebGL shader so it can bend
- * around the cursor (a lens push plus a slight swirl) and glow toward the accent along a fading trail.
+ * around the cursor (a gentle lens push plus a faint swirl) in neutral greys, following it slowly along a fading trail.
  * Plain WebGL, no three.js. It renders only while the trail is alive and costs nothing at rest.
  */
 import { TRAIL_MAX, addPoint, decay, packTrail, type TrailPoint } from "@/lib/trail";
@@ -14,7 +14,7 @@ uniform float uDpr;
 uniform float uTime;
 uniform vec3 uTrail[${TRAIL_MAX}]; // x, y (CSS px, top-left origin), strength
 uniform vec3 uDot;
-uniform vec3 uAccent;
+uniform vec3 uInk;
 uniform float uAlpha;
 uniform int uCount;
 void main(){
@@ -27,16 +27,16 @@ void main(){
     if (t.z <= 0.002) continue;
     vec2 d = p - t.xy;
     float r = length(d);
-    float f = exp(-(r * r) / (130.0 * 130.0)) * t.z;
+    float f = exp(-(r * r) / (120.0 * 120.0)) * t.z;
     vec2 n = d / (r + 1.0);
-    q -= n * f * 24.0;                                              // lens push
-    q += vec2(-n.y, n.x) * f * 9.0 * sin(uTime * 2.2 + float(i));  // swirl
+    q -= n * f * 9.0;                                               // lens push
+    q += vec2(-n.y, n.x) * f * 2.5 * sin(uTime * 0.7 + float(i));  // faint, slow swirl
     heat = max(heat, f);
   }
   vec2 g = fract(q / 6.0) - 0.5;
-  float rad = 1.0 + heat * 1.3;
-  float a = smoothstep(rad + 0.6, rad - 0.4, length(g * 6.0)) * (uAlpha + heat * 0.42);
-  vec3 col = mix(uDot, uAccent, clamp(heat * 1.1, 0.0, 1.0));
+  float rad = 1.0 + heat * 0.35;
+  float a = smoothstep(rad + 0.6, rad - 0.4, length(g * 6.0)) * (uAlpha + heat * 0.1);
+  vec3 col = mix(uDot, uInk, clamp(heat, 0.0, 1.0));
   gl_FragColor = vec4(col * a, a); // premultiplied
 }`;
 
@@ -81,12 +81,12 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
 
   const u = (n: string) => gl.getUniformLocation(prog, n);
   const uCount = u("uCount");
-  const uRes = u("uRes"), uDpr = u("uDpr"), uTime = u("uTime"), uTrail = u("uTrail"), uDot = u("uDot"), uAccent = u("uAccent"), uAlpha = u("uAlpha");
+  const uRes = u("uRes"), uDpr = u("uDpr"), uTime = u("uTime"), uTrail = u("uTrail"), uDot = u("uDot"), uInk = u("uInk"), uAlpha = u("uAlpha");
 
   function readTheme() {
     const cs = getComputedStyle(document.documentElement);
     gl!.uniform3fv(uDot, rgb(cs.getPropertyValue("--bgfx-dot").trim()));
-    gl!.uniform3fv(uAccent, rgb(cs.getPropertyValue("--accent").trim()));
+    gl!.uniform3fv(uInk, rgb(cs.getPropertyValue("--bgfx-ink").trim()));
     gl!.uniform1f(uAlpha, parseFloat(cs.getPropertyValue("--bgfx-alpha")) || 0.04);
   }
 
@@ -102,6 +102,10 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
   }
 
   let trail: TrailPoint[] = [];
+  // The distortion follows a lagging copy of the cursor, so it moves slowly.
+  const FOLLOW = 3.2;
+  let target: { x: number; y: number } | null = null;
+  let lead: { x: number; y: number } | null = null;
   const packed = new Float32Array(TRAIL_MAX * 3);
   let raf = 0, running = false, last = performance.now();
   const t0 = last;
@@ -117,9 +121,15 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
   function frame(now: number) {
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
+    if (target && lead) {
+      const k = 1 - Math.exp(-FOLLOW * dt);
+      lead = { x: lead.x + (target.x - lead.x) * k, y: lead.y + (target.y - lead.y) * k };
+      if (Math.hypot(target.x - lead.x, target.y - lead.y) > 0.5) trail = addPoint(trail, lead.x, lead.y);
+      else target = null; // caught up
+    }
     trail = decay(trail, dt);
     draw(now);
-    if (trail.length) raf = requestAnimationFrame(frame);
+    if (trail.length || target) raf = requestAnimationFrame(frame);
     else running = false; // settled: the static grid stays on screen, nothing runs
   }
   function wake() {
@@ -131,7 +141,8 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
 
   const onMove = (e: PointerEvent) => {
     if (e.pointerType !== "mouse" && e.pointerType !== "pen") return;
-    trail = addPoint(trail, e.clientX, e.clientY);
+    target = { x: e.clientX, y: e.clientY };
+    if (!lead) lead = { ...target };
     wake();
   };
   const onResize = () => {
