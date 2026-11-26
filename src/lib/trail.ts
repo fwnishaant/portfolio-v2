@@ -10,8 +10,8 @@ export interface TrailPoint {
 export const TRAIL_MAX = 16;
 /** Moves shorter than this (CSS px) refresh the newest point instead of adding one. */
 export const MIN_STEP = 6;
-/** Fade rate per second: strength × e^(−FADE·dt). About one second to vanish. */
-export const FADE = 2.4;
+/** Fade rate per second: strength × e^(−FADE·dt). A slow, two-to-three second fade. */
+export const FADE = 1.4;
 const EPS = 0.002;
 
 export function addPoint(trail: TrailPoint[], x: number, y: number): TrailPoint[] {
