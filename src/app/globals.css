@@ -9,6 +9,7 @@
   --btn2: #262626; --btn2-line: rgba(247, 247, 247, 0.06);
   --paper: #fdfcfb; --paper-ink: #1e1e1e; --paper-muted: #5f5f5f;
   --grain: 0.06; --dots: rgba(247, 247, 247, 0.035);
+  --bgfx-dot: #f7f7f7; --bgfx-alpha: 0.035;
   --shadow-deep: rgba(0, 0, 0, 0.7) 0 24px 70px -20px;
   --shadow-low: rgba(247, 247, 247, 0.04) 0 0 0 1px, rgba(0, 0, 0, 0.15) 0 1px 3px 0;
   /* Solid stand-ins for WebGL, which can't read rgba() tokens. */
@@ -24,6 +25,7 @@
   --btn2: #fdfcfb; --btn2-line: rgba(30, 30, 30, 0.1);
   --paper: #fdfcfb; --paper-ink: #1e1e1e; --paper-muted: #5f5f5f;
   --grain: 0.07; --dots: rgba(30, 30, 30, 0.06);
+  --bgfx-dot: #1e1e1e; --bgfx-alpha: 0.06;
   --shadow-deep: rgba(30, 30, 30, 0.3) 0 24px 70px -20px;
   --shadow-low: rgba(30, 30, 30, 0.07) 0 0 0 1px, rgba(0, 0, 0, 0.06) 0 1px 3px 0;
   --g-muted: #7a7a7a; --g-text: #1e1e1e;
@@ -52,6 +54,10 @@ body::before {
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5  0 0 0 0 .5  0 0 0 0 .5  0 0 0 1 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
 }
 main { outline: none; }
+/* Cursor-reactive dot grid (WebGL). When it runs, it replaces the CSS dots. */
+.backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; display: block; }
+html.bgfx body { background-image: none; }
+html:not(.bgfx) .backdrop { display: none; }
 a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent-text); outline-offset: 3px; border-radius: 6px; }
