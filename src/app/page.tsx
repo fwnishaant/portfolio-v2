@@ -1,3 +1,4 @@
+import { Backdrop } from "@/components/Backdrop";
 import { CommandMenu } from "@/components/CommandMenu";
 import { GithubActivity } from "@/components/GithubActivity";
 import { Hud } from "@/components/Hud";
@@ -19,6 +20,7 @@ export default function Home() {
       <a className="skip" href="#main">
         {site.ui.skip}
       </a>
+      <Backdrop />
       <div className="reg" aria-hidden="true" />
       <Hud />
       <Nav />

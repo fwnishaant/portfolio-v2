@@ -44,3 +44,8 @@
 - New third-party request (approved with the v3 preview): the GitHub public events API, for the "latest activity" widget. Fonts are self-hosted, so the browser makes no request to Google.
 - **Verified:** `npm run verify` green (tsc, eslint 0 warnings, 31 unit tests, build, JS budget 181.6 KB / 350 KB). Playwright: 70 passed, 5 skipped by design (desktop-only features on mobile), 0 failed across desktop Chromium, mobile and Firefox. axe WCAG 2 A/AA: 0 violations in dark and light. Screens checked at 1440px and 390px with no console errors and no sideways scroll.
 - The old tests were replaced because they covered removed code (R3F scene, decode text, camera rig). New tests cover the wheel math, pipeline timeline, GitHub activity parsing, content truth, shell, work wheel, no-WebGL fallback, reduced motion, sections, SEO and a11y.
+
+### 2026-11-27 (cursor-reactive background)
+- The page's 6px halftone dot grid is now drawn by a tiny WebGL shader (`src/scene/backdrop.ts`, no three.js). Around the cursor's fading trail the dots bend (a lens push plus a slight swirl), grow and tint toward the accent. It renders only while the trail is alive, and the static grid stays when idle.
+- It is off for touch pointers, reduced motion and no WebGL; the plain CSS dots stay in those cases. The shader loop is bounded by the live trail length, and resolution is capped at 1.5×.
+- **Verified:** `npm run verify` green (37 unit tests incl. trail logic; JS 181.8 KB / 350 KB). Playwright 76 passed, 8 skipped by design, 0 failed. Visual check in dark and light at 1440px.
