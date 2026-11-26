@@ -1,8 +1,9 @@
 /**
  * Interactive background: the page's 6px halftone dot grid, drawn in a tiny WebGL shader so it can bend
  * around the cursor (a gentle lens push plus a faint swirl) in neutral greys, following it slowly along a fading trail.
- * Behind the dots, a thin grey smoke rises from the same trail and thins out as it fades. While the cursor rests
- * on the page, a soft plume keeps rising from it, so the smoke stays visible behind a still cursor.
+ * Behind the dots, grey smoke rises from the glove cursor's hand. The smoke's texture is anchored to the cursor, so the
+ * plume moves with the hand as one piece and leaves a soft trail behind it, instead of revealing patches of a fixed
+ * texture. While the cursor rests, the plume keeps rising from the hand.
  * Plain WebGL, no three.js. It renders only while the trail is alive and costs nothing at rest.
  */
 import { TRAIL_MAX, addPoint, decay, packTrail, type TrailPoint } from "@/lib/trail";
@@ -21,7 +22,8 @@ uniform float uAlpha;
 uniform int uCount;
 uniform vec3 uSmoke;
 uniform float uSmokeAlpha;
-uniform vec3 uRest; // resting cursor: x, y (CSS px), strength 0..1
+uniform vec3 uRest; // resting plume: x, y = lagging cursor (CSS px), z = strength 0..1
+const vec2 HAND = vec2(12.0, 22.0); // from the glove's fingertip (hotspot) to its hand
 float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise(vec2 p){
   vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);
@@ -48,22 +50,28 @@ void main(){
     q -= n * f * 9.0;                                               // lens push
     q += vec2(-n.y, n.x) * f * 2.5 * sin(uTime * 0.7 + float(i));  // faint, slow swirl
     heat = max(heat, f);
-    // Smoke: older trail points have risen further and spread wider.
+    // Trail smoke from the hand: older puffs have risen further and spread wider.
     float age = 1.0 - t.z;
-    vec2 ds = p - (t.xy - vec2(0.0, age * 80.0));
-    float rs = 70.0 + age * 170.0;
-    smoke += exp(-dot(ds, ds) / (rs * rs)) * t.z;
+    vec2 ds = p - (t.xy + HAND - vec2(0.0, age * 60.0));
+    float rs = 34.0 + age * 110.0;
+    smoke += exp(-dot(ds, ds) / (rs * rs)) * t.z * 0.8;
   }
-  // Resting plume: an upward-stretched column above a still cursor.
+  // Plume: a column rising from the hand that widens, sways and thins with height.
   if (uRest.z > 0.002) {
-    vec2 dr = p - (uRest.xy - vec2(0.0, 70.0));
-    smoke += exp(-(dr.x * dr.x) / (95.0 * 95.0) - (dr.y * dr.y) / (150.0 * 150.0)) * uRest.z * 0.85;
+    vec2 v = p - (uRest.xy + HAND);
+    float up = -v.y;
+    float h = max(up, 0.0);
+    float sway = (fbm(vec2(h * 0.012, uTime * 0.25)) - 0.5) * h * 0.55;
+    float w = 20.0 + h * 0.42;
+    float x = v.x - sway;
+    smoke += exp(-(x * x) / (w * w)) * smoothstep(-16.0, 10.0, up) * exp(-h / 220.0) * uRest.z;
   }
   float sm = 0.0;
   if (smoke > 0.003) {
-    vec2 sp = p * 0.006 + vec2(0.0, uTime * 0.05);
-    float n = fbm(sp + 1.6 * fbm(sp * 1.7 - vec2(uTime * 0.03, 0.0)));
-    sm = smoothstep(0.38, 0.86, n) * min(smoke, 1.0) * uSmokeAlpha;
+    // Texture anchored to the cursor and drifting up, so the smoke moves with the hand as one body.
+    vec2 sp = (p - uRest.xy) * 0.009 + vec2(0.0, uTime * 0.22);
+    float n = fbm(sp + 1.2 * fbm(sp * 1.6 + vec2(uTime * 0.05, 0.0)));
+    sm = smoothstep(0.0, 0.9, clamp(smoke, 0.0, 1.0) * (0.35 + 0.65 * n)) * uSmokeAlpha;
   }
   vec2 g = fract(q / 6.0) - 0.5;
   float rad = 1.0 + heat * 0.35;
@@ -138,7 +146,7 @@ export function mountBackdrop(canvas: HTMLCanvasElement): () => void {
 
   let trail: TrailPoint[] = [];
   // The distortion follows a lagging copy of the cursor, so it moves slowly.
-  const FOLLOW = 3.2;
+  const FOLLOW = 7.5;
   let target: { x: number; y: number } | null = null;
   let lead: { x: number; y: number } | null = null;
   // Resting plume: fades in while the cursor is on the page, out when it leaves.
