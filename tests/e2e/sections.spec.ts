@@ -21,6 +21,10 @@ test("ANTARA: pipeline, five agents and the receipt", async ({ page }) => {
   await expect(page.getByRole("img", { name: site.antara.receipt.ariaLabel })).toBeAttached();
   await expect(page.getByRole("link", { name: site.ui.viewCode }).first()).toHaveAttribute("href", site.antara.repoUrl);
   await expect(page.getByRole("link", { name: site.ui.viewLive })).toHaveAttribute("href", site.antara.liveUrl);
+  const video = page.locator("video.demo-video");
+  await expect(video).toHaveAttribute("src", site.antara.video.src);
+  await expect(video).toHaveAttribute("preload", "none");
+  await expect(video).toHaveAttribute("poster", site.antara.video.poster);
 });
 
 test("about desk shows telemetry, skills and education", async ({ page }) => {

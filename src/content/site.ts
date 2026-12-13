@@ -160,6 +160,14 @@ export const site: SiteContent = {
     tagline: "AI shopping agents, measured against a live A/B holdout",
     context: "Built for the Razorpay AI Builder Internship 2026, Track 1: AI Growth & Agentic Commerce",
     liveUrl: "https://antara-nu-coral.vercel.app",
+    video: {
+      src: "/antara/antara-demo.mp4",
+      poster: "/antara/antara-demo-poster.jpg",
+      label: "Demo::walkthrough · 1:51",
+      title: "ANTARA demo walkthrough",
+      caption:
+        "The store, the AI assistant, checkout, the merchant dashboard, the holdout experiment and a failed payment being recovered. Recorded on a local copy with simulated shoppers, labelled as such on screen.",
+    },
     problem:
       "Stores are adding AI assistants, upsells and recovery flows, but few can say whether the AI actually raises conversion or just talks. Dashboards credit the AI with sales that would have happened anyway.",
     solution:

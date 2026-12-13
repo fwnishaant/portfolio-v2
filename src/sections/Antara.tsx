@@ -64,6 +64,21 @@ export function Antara() {
           </div>
           <Receipt />
         </div>
+        <figure className="demo rv">
+          <p className="eyebrow">{a.video.label}</p>
+          <video
+            className="demo-video"
+            src={a.video.src}
+            poster={a.video.poster}
+            controls
+            preload="none"
+            playsInline
+            width={1600}
+            height={900}
+            aria-label={a.video.title}
+          />
+          <figcaption>{a.video.caption}</figcaption>
+        </figure>
       </div>
     </section>
   );

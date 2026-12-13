@@ -1,3 +1,5 @@
+import { existsSync } from "node:fs";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { site } from "@/content/site";
 import { serializeJsonLd } from "@/lib/jsonld";
@@ -35,6 +37,11 @@ describe("content", () => {
   it("links only the real ANTARA deployment as a live demo", () => {
     expect(site.antara.liveUrl).toBe("https://antara-nu-coral.vercel.app");
     expect(all).not.toMatch(/demo\.vercel/);
+  });
+  it("ships the demo video and its poster from public/", () => {
+    for (const p of [site.antara.video.src, site.antara.video.poster]) {
+      expect(existsSync(join(process.cwd(), "public", p))).toBe(true);
+    }
   });
   it("names only functions that exist in the ANTARA code", () => {
     expect(all).not.toMatch(/triggerRecoveryAction|calculateExpectedRevenue/);

@@ -114,6 +114,7 @@ export interface SiteContent {
     tagline: string;
     context: string;
     liveUrl: string;
+    video: { src: string; poster: string; label: string; title: string; caption: string };
     problem: string;
     solution: string;
     agents: Agent[];

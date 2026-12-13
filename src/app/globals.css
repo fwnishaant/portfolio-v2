@@ -236,6 +236,10 @@ h3 { font-size: 18px; line-height: 1.4; font-weight: 500; letter-spacing: var(--
 @media (max-width: 600px) { .pipe-hud span:last-child, .trace .fn { display: none; } }
 .ant { display: grid; grid-template-columns: minmax(0, 1fr) 380px; gap: clamp(32px, 5vw, 80px); margin-top: 56px; align-items: start; }
 @media (max-width: 1060px) { .ant { grid-template-columns: 1fr; } }
+.demo { margin-top: 80px; display: grid; gap: 16px; }
+.demo-video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; border-radius: 16px; background: var(--deep); box-shadow: var(--shadow-low); }
+.demo figcaption { font-size: 14px; line-height: 1.5; color: var(--muted); max-width: 42rem; }
+.demo-video:focus, .demo-video:focus-within { outline: 2px solid var(--accent-text); outline-offset: 3px; }
 .ctx { font-size: 14px; color: var(--text2); padding: 12px 16px; border-radius: 8px; background: var(--surface); box-shadow: var(--shadow-low); display: flex; gap: 10px; }
 .ctx svg { margin-top: 3px; }
 .ps { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-top: 40px; }
