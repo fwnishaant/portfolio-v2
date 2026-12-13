@@ -20,6 +20,7 @@ test("ANTARA: pipeline, five agents and the receipt", async ({ page }) => {
   await expect(page.locator(".agents li")).toHaveCount(5);
   await expect(page.getByRole("img", { name: site.antara.receipt.ariaLabel })).toBeAttached();
   await expect(page.getByRole("link", { name: site.ui.viewCode }).first()).toHaveAttribute("href", site.antara.repoUrl);
+  await expect(page.getByRole("link", { name: site.ui.viewLive })).toHaveAttribute("href", site.antara.liveUrl);
 });
 
 test("about desk shows telemetry, skills and education", async ({ page }) => {

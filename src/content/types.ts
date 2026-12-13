@@ -70,6 +70,7 @@ export interface SiteContent {
     next: string;
     scroll: string;
     viewCode: string;
+    viewLive: string;
     downloadResume: string;
     resume: string;
     emailMe: string;
@@ -112,6 +113,7 @@ export interface SiteContent {
   antara: {
     tagline: string;
     context: string;
+    liveUrl: string;
     problem: string;
     solution: string;
     agents: Agent[];

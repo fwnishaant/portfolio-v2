@@ -32,8 +32,12 @@ describe("content", () => {
   it("skills fit the 8-column matrix", () => {
     site.skills.forEach((g) => expect(g.items.length).toBeLessThanOrEqual(8));
   });
-  it("hides the live demo button: no fabricated demo URLs", () => {
-    expect(all).not.toMatch(/liveUrl|demo\.vercel/);
+  it("links only the real ANTARA deployment as a live demo", () => {
+    expect(site.antara.liveUrl).toBe("https://antara-nu-coral.vercel.app");
+    expect(all).not.toMatch(/demo\.vercel/);
+  });
+  it("names only functions that exist in the ANTARA code", () => {
+    expect(all).not.toMatch(/triggerRecoveryAction|calculateExpectedRevenue/);
   });
 });
 

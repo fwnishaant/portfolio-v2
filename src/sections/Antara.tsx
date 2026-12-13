@@ -54,7 +54,10 @@ export function Antara() {
               ))}
             </div>
             <div className="actions rv">
-              <a className="btn" href={a.repoUrl} target="_blank" rel="noopener noreferrer">
+              <a className="btn" href={a.liveUrl} target="_blank" rel="noopener noreferrer">
+                {site.ui.viewLive} <ArrowUpRight />
+              </a>
+              <a className="btn alt" href={a.repoUrl} target="_blank" rel="noopener noreferrer">
                 {site.ui.viewCode} <ArrowUpRight />
               </a>
             </div>
